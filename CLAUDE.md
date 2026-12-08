@@ -1,5 +1,18 @@
 # CLAUDE.md
 
+**This is archlinux-tweak-tool-nemesis, the testing twin of `~/KIRO/archlinux-tweak-tool`** (cloned with full history
+from production `7130f8c`, 2026-12-08). Package `archlinux-tweak-tool-nemesis` (recipe
+`~/KIRO-PKG-BUILD-APPS/archlinux-tweak-tool-nemesis`, nemesis_repo) provides/conflicts `archlinux-tweak-tool`: an
+opt-in swap for test boxes, never on an ISO list. Purpose (Erik, 2026-12-08): test "a user installs Kiro, then installs
+desktops from ATT" against the -nemesis twins.
+
+**Sync production → twin before every flow:** `git fetch production && git merge production/main` (remote
+`production` = `~/KIRO/archlinux-tweak-tool`). Never develop ATT features here: they go to production.
+**Differs from production only in:** `usr/share/archlinux-tweak-tool/nemesis.py` (`TWINS` production→twin package
+table, `SESSIONS` the twins' own `kiro-<wm>.desktop` login entries) and one hook block at the end of `desktopr.py` and
+of `wayland.py`. Package lists are swapped in place; desktop keys (`"ohmychadwm"`) and skel paths are never renamed.
+A new twin in nemesis_repo that ATT installs → add it to `TWINS` (and to `SESSIONS` if it ships its own session).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview

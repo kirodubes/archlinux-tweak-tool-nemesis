@@ -2,3 +2,4 @@ __pycache__
 arcolinux-tweak-tool-debug
 .claude/
 .codex/
+.ruff_cache/

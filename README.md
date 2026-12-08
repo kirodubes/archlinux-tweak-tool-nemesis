@@ -2,7 +2,10 @@
   <img src="kiro.jpg" alt="Kiro" width="220" />
 </p>
 
-# ArchLinux Tweak Tool (ATT)
+# ArchLinux Tweak Tool (ATT) — nemesis twin
+
+> **Testing twin.** `archlinux-tweak-tool-nemesis` installs the `-nemesis` test packages of the Kiro desktops
+> instead of the released ones. It replaces `archlinux-tweak-tool`; for normal use install that one.
 
 A comprehensive, user-friendly graphical application for customizing and maintaining Arch-based Linux systems. ATT provides an intuitive interface to manage system configurations, themes, packages, and services without requiring command-line expertise.
 

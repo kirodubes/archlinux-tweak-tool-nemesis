@@ -1,5 +1,28 @@
 # Arch Linux Tweak Tool — Changelog
 
+## 2026.12.08
+
+### What Changed
+- New twin: archlinux-tweak-tool-nemesis. Its Desktop and Desktop - Wayland pages install the `-nemesis` twin of
+  every Kiro desktop that has one, so "a user installs Kiro, then installs desktops from ATT" can be tested against
+  the twins. Packages without a twin (kiro-rofi, kiro-powermenu, kiro-mate, kiro-cinnamon, kiro-*-keybindings) stay
+  production.
+- The Desktop page also counts a desktop as installed when its twin's own login entry is present (`kiro-i3.desktop`
+  and friends), so a twin install is not offered again.
+
+### Technical Details
+- `nemesis.py`: `TWINS` table, `SESSIONS` table, `swap()`, `apply_desktopr()` (rewrites the install lists in place, so
+  the desktop→list dict keeps working), `apply_wayland()` (pkgname + remove).
+- Hook blocks at the end of `desktopr.py` and `wayland.py` only, to keep `git merge production/main` conflict-free.
+  `check_desktop` is wrapped: production check first, then the twin session from the same cached session listing.
+- `.gitignore`: `.ruff_cache/`.
+
+### Files Modified
+- `usr/share/archlinux-tweak-tool/nemesis.py` (new)
+- `usr/share/archlinux-tweak-tool/desktopr.py`
+- `usr/share/archlinux-tweak-tool/wayland.py`
+- `CLAUDE.md`, `README.md`, `.gitignore`
+
 ## 2026.12.07
 
 ### What Changed

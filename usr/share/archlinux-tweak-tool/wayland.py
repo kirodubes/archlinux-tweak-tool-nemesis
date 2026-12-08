@@ -269,3 +269,9 @@ def _seed_and_refresh(self, selected):
     if hasattr(self, "wayland_refresh"):
         self.wayland_refresh()
     return False
+
+
+# ── nemesis twin: every edition installs and removes its -nemesis twin ──
+import nemesis  # noqa: E402
+
+nemesis.apply_wayland(WAYLAND_WMS)

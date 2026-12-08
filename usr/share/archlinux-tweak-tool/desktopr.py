@@ -1428,3 +1428,23 @@ def remove_all_desktops(self):
         GLib.idle_add(fn.show_in_app_notification, self, _("All desktops removed"))
 
     fn.threading.Thread(target=_run, daemon=True).start()
+
+
+
+# ── nemesis twin: install -nemesis packages, accept the twins' own session files ──
+import sys  # noqa: E402
+
+import nemesis  # noqa: E402
+
+nemesis.apply_desktopr(sys.modules[__name__])
+_check_desktop_production = check_desktop
+
+
+def check_desktop(desktop):  # noqa: F811
+    """Return True when the desktop's upstream session or its twin's own session is installed."""
+    if _check_desktop_production(desktop):
+        return True
+    twin_session = nemesis.SESSIONS.get(desktop, "") + ".desktop"
+    found = desktop in nemesis.SESSIONS and twin_session in (_xsession_files or []) + (_wayland_files or [])
+    fn.debug_print(f"[check_desktop] twin {twin_session}: {'found' if found else 'not found'}")
+    return found

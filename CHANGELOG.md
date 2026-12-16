@@ -1,5 +1,28 @@
 # Arch Linux Tweak Tool — Changelog
 
+## 2026.12.16
+
+### What Changed
+
+- **Desktop page refuses to remove the desktop you are logged into:** a user found that removing the desktop you
+  are running leaves a system that does not come back after a reboot, and worked out the safe order: install the new
+  desktop, reboot into it, then remove the old one. Remove desktop now stops with "Cannot remove … — log out of it
+  first", the same guard (and translated message) the Desktop - Wayland page already had. Plasma and GNOME stay
+  blocked as one-way desktops.
+
+### Technical Details
+
+- `desktopr.running_desktop()` reads `DESKTOP_SESSION` / `XDG_SESSION_DESKTOP` of the real user through
+  `wallpaper._get_user_env()` (pkexec strips them from ATT's own env), takes the session file's basename and maps it
+  back to the combo name (`SESSION_FILE_ALIASES` reversed, plus `RUNNING_SESSION_OWNERS`: `kiro-xfce` and
+  `xfce-wayland` run on the xfce packages). `on_uninstall_clicked()` returns early when it matches. Session names
+  over pgrep because the session file names match the combo entries one to one. No session found = no block.
+
+### Files Modified
+
+- `usr/share/archlinux-tweak-tool/desktopr.py`
+- `CHANGELOG.md`
+
 ## 2026.12.15
 
 ### What Changed

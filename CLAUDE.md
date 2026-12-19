@@ -8,6 +8,8 @@ desktops from ATT" against the -nemesis twins.
 
 **Sync production → twin before every flow:** `git fetch production && git merge production/main` (remote
 `production` = `~/KIRO/archlinux-tweak-tool`). Never develop ATT features here: they go to production.
+**Never cherry-pick production commits into the twin** (2026-12-19): the copies get other hashes and the next merge
+conflicts on CHANGELOG.md and search_index.json. Always merge; on a conflict take production's side hunk by hunk.
 **Differs from production only in:** `usr/share/archlinux-tweak-tool/nemesis.py` (`TWINS` production→twin package
 table, `SESSIONS` the twins' own `kiro-<wm>.desktop` login entries) and one hook block at the end of `desktopr.py` and
 of `wayland.py`. Package lists are swapped in place; desktop keys (`"ohmychadwm"`) and skel paths are never renamed.

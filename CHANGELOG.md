@@ -45,6 +45,10 @@
 
 ### What Changed
 
+- **One swap-file job at a time:** Create / resize and Remove on Performance → Storage & Memory are greyed out while
+  the terminal runs, and come back when it closes. On the medion test a held Enter key pressed Create / resize again
+  and again, and two `att-swapfile` runs wrote the same file at once for about four minutes. Erik chose the Kiro TWM
+  Tweak Tool's pattern (grey out the button) over a silent flag or a `flock` in the script.
 - **Desktop page refuses to remove the desktop you are logged into:** a user found that removing the desktop you
   are running leaves a system that does not come back after a reboot, and worked out the safe order: install the new
   desktop, reboot into it, then remove the old one. Remove desktop now stops with "Cannot remove … — log out of it
@@ -53,6 +57,9 @@
 
 ### Technical Details
 
+- `performance_gui.py` keeps both buttons in `self.swapfile_buttons`; `performance._set_swapfile_buttons()` toggles
+  them. `_run_swapfile_script()` disables them before starting the terminal and re-enables them from the wait thread
+  (via `GLib.idle_add`) after the terminal process exits; a failed start re-enables them in the callers' `except`.
 - `desktopr.running_desktop()` reads `DESKTOP_SESSION` / `XDG_SESSION_DESKTOP` of the real user through
   `wallpaper._get_user_env()` (pkexec strips them from ATT's own env), takes the session file's basename and maps it
   back to the combo name (`SESSION_FILE_ALIASES` reversed, plus `RUNNING_SESSION_OWNERS`: `kiro-xfce` and
@@ -61,6 +68,8 @@
 
 ### Files Modified
 
+- `usr/share/archlinux-tweak-tool/performance.py`
+- `usr/share/archlinux-tweak-tool/performance_gui.py`
 - `usr/share/archlinux-tweak-tool/desktopr.py`
 - `CHANGELOG.md`
 
@@ -74,6 +83,15 @@
   present"), and **Create / resize** resizes it in place. Calamares writes `/swap/swapfile` on btrfs (its own `@swap`
   subvolume, kept out of snapshots) and `/swapfile` elsewhere; ATT only knew `/swapfile`, so btrfs installs were not
   seen at all.
+- **Fixed: on btrfs the swap file row didn't show at all** (26.12-30). An old guard from May in `performance_gui.py`
+  (`if get_root_filesystem_type() != "btrfs"`) still hid it, so the resize couldn't be used from the GUI on btrfs.
+  Found by the KiroTux awesome VM test (GRUB/BIOS + btrfs + swap file): with the row shown, resize 8G → 4G → 12G,
+  `resume_offset` rewritten everywhere and hibernate + resume all passed. The row now shows on every filesystem.
+- **Fixed: after a resize, hibernate was refused until a reboot** on a swap-file system without `resume_offset=` on
+  the boot line (UEFI, systemd finds the swap file through its EFI variable). Once the system had resumed from
+  hibernation, the running kernel kept the old file's offset in `/sys/power/resume_offset`, and the next hibernate
+  failed with "Specified resume device is missing" (CanHibernate `na`). `att-swapfile` now points the running kernel
+  at the new file in that case too. Found on the KiroTux awesome UEFI VM (Limine + btrfs + LUKS2, systemd-boot + ext4).
 - Works on ext4, xfs and btrfs, plain or LUKS-encrypted (the file lives inside the encrypted volume). New sizes 64G
   and **RAM** (RAM size rounded up, for hibernation).
 - **Fixed:** ATT's own Create put `/swapfile` straight on the btrfs root subvolume `@`, where snapshots include it.
@@ -86,6 +104,10 @@
 - Tested on QEMU VMs: ext4 + Limine, xfs + GRUB (BIOS), and a Calamares LUKS2 + btrfs install with `/swap/swapfile`
   (resize, remove, create, old `/swapfile` on `@` moved); hibernate + resume after a resize on all three, twice in one
   boot on GRUB and Limine; cold boot with the new offset; the button, terminal and label in ATT itself.
+- **Swap file polish after the picard / medion tests:** the size dropdown now starts on the size of the swap file in
+  use (8G for an 8 GB file, **RAM** when it matches the RAM size) instead of always 2G; the resize / remove terminal
+  speaks ATT's language (it was English in a translated session); and the "Swap file … present" row updates as
+  soon as the resize is done, not only after you close the terminal window.
 
 ### Technical Details
 
@@ -100,6 +122,17 @@
   the VMs).
 - `performance.py`: `get_swapfile_path()` (from `/proc/swaps`, else fstab), `get_swapfile_label_markup()`,
   `_run_swapfile_script()` replace the two inline bash scripts. 5 new strings translated in all 13 catalogs.
+- Dropdown: `swapfile_choice_index()` picks an entry within half a GiB, else **RAM** when the file is the RAM size
+  rounded up to whole GiB (as att-swapfile makes it), else the nearest entry; `select_swapfile_size()` runs when the
+  Storage & Memory subtab is first shown. No swap file: the 2G default stays.
+- Terminal text: the msgids live in `performance.py` (`_swapfile_env()`, so `make-mo.sh` extracts them) and reach the
+  script as `ATT_SWAP_T_<KEY>` environment variables; the script's `t KEY "English {name}" name value` helper fills
+  the `{placeholders}` and falls back to English when run on its own. Never through `LANG`/`LANGUAGE`: the script
+  parses English output of `swapon`, `filefrag` and friends. 38 new strings, translated in all 13 catalogs.
+- Label refresh: `_run_swapfile_script()` passes `ATT_SWAP_DONE` (a file in a fresh temp dir); `pause_at_end` touches
+  it before "Press Enter to close...". The waiting thread polls for that file or the process exit every 0.5 s (an
+  event, not a fixed timeout), then refreshes the row and shows the notification; it refreshes once more and
+  removes the temp dir when the window closes.
 
 ### Files Modified
 

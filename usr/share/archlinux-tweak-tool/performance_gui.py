@@ -258,6 +258,7 @@ def gui(self, Gtk, vboxstack_performance, performance, fn):
     btn_create_swapfile.connect("clicked", functools.partial(performance.create_swapfile, self))
     btn_remove_swapfile = Gtk.Button(label=_("Remove"))
     btn_remove_swapfile.connect("clicked", functools.partial(performance.remove_swapfile, self))
+    self.swapfile_buttons = (btn_create_swapfile, btn_remove_swapfile)
     hbox_swapfile.append(self.swapfile_label)
     self.swapfile_size.set_margin_start(10)
     self.swapfile_size.set_margin_end(10)
@@ -636,8 +637,8 @@ def gui(self, Gtk, vboxstack_performance, performance, fn):
 
     # ── Storage & Memory sub-tab (Swap + zram + TRIM) ──────────────────────
     vboxstack_storage.append(hbox_swap_title)
-    if performance.get_root_filesystem_type() != "btrfs":
-        vboxstack_storage.append(hbox_swapfile)
+    # Shown on every filesystem: att-swapfile handles btrfs (/swap/swapfile, +C, resume_offset) since ba03c18
+    vboxstack_storage.append(hbox_swapfile)
     vboxstack_storage.append(hbox_zram)
     vboxstack_storage.append(hbox_sep_fstrim)
     vboxstack_storage.append(hbox_fstrim_title)
@@ -709,6 +710,7 @@ def gui(self, Gtk, vboxstack_performance, performance, fn):
             return
         subtab_loaded["storage"] = True
         self.swapfile_label.set_markup(performance.get_swapfile_label_markup())
+        performance.select_swapfile_size(self)
         self.zram_status_label.set_markup(performance.get_zram_status_markup())
         self.fstrim_status_label.set_markup(performance.get_fstrim_status_markup())
 
